@@ -1,0 +1,85 @@
+<launch>
+  <!-- flags -->
+  <arg name="debug" default="true"/>
+  <arg name="use_usb_cam" default="false"/>
+
+
+  <arg name="input_image" value="image_republish/rs/end_effector/color/image_rect_color_rotate/compressed"/>
+  <arg name="transport" value="compressed"/>
+
+    <!-- <arg name="input_image" value="/usb_cam/image_raw"/>
+    <arg name="transport" value="raw"/> -->
+
+  <!-- image_transport plugin: raw / compressed -->
+  <!-- base image topic (NO /compressed) -->
+  <!-- <arg name="input_image" default="image_republish/rs/end_effector/color/image_rect_color_rotate/compressed"/> -->
+  <!-- USB cam -->
+  <group if="$(arg use_usb_cam)">
+    <node name="usb_cam"
+          pkg="usb_cam"
+          type="usb_cam_node"
+          output="screen">
+      <param name="video_device" value="/dev/video0"/>
+      <param name="image_width"  value="640"/>
+      <param name="image_height" value="480"/>
+      <param name="pixel_format" value="yuyv"/>
+    </node>
+  </group>
+
+  <!-- auto contrast / binarize -->
+  <node pkg="rgb_preprocessing"
+        type="auto_contrast_node"
+        name="auto_contrast"
+        output="screen">
+
+    <param name="debug" value="$(arg debug)"/>
+    <param name="image_transport" value="$(arg transport)"/>
+    <remap from="input/compressed" to="$(arg input_image)"/>
+
+    <!-- CLAHE -->
+    <param name="clahe_clip_limit" value="1.0"/>
+
+    <!-- adaptive threshold -->
+    <param name="block_size" value="135"/>
+    <param name="C" value="0.5"/>
+
+  </node>
+
+  <!-- QR from final binary -->
+  <node pkg="rgb_preprocessing" type="qr_zbar_node" name="qr_zbar_bin" output="screen">
+    <param name="draw" value="true"/>
+    <param name="publish_annotated" value="true"/>
+     <param name="image_transport" value="raw"/>
+    <remap from="image" to="/auto_contrast/binary"/>
+    <remap from="decoded" to="/qr/decoded/bin"/>
+    <remap from="annotated" to="/qr/annotated/bin"/>
+  </node>
+
+  <!-- QR from equalized (only when debug=true) -->
+  <group if="$(arg debug)">
+    <node pkg="rgb_preprocessing" type="qr_zbar_node" name="qr_zbar_equalized" output="screen">
+      <param name="draw" value="true"/>
+      <param name="publish_annotated" value="true"/>
+        <param name="image_transport" value="raw"/>
+      <remap from="image" to="/debug/equalized"/>
+      <remap from="decoded" to="/qr/decoded/equalized"/>
+      <remap from="annotated" to="/qr/annotated/equalized"/>
+    </node>
+
+  <!-- QR from original input -->
+  <node pkg="rgb_preprocessing" type="qr_zbar_node" name="qr_zbar_input" output="screen">
+    <param name="image_transport" value="compressed"/>
+    <param name="draw" value="true"/>
+    <param name="publish_annotated" value="true"/>
+    <remap from="image/compressed" to="$(arg input_image)"/>
+    <remap from="decoded" to="/qr/decoded/input"/>
+    <remap from="annotated" to="/qr/annotated/input"/>
+    </node>
+ </group>
+
+
+  <!-- rviz -->
+  <node pkg="rviz" type="rviz" name="rviz" output="screen"
+        args="-d $(find rgb_preprocessing)/launch/rviz_config/config.rviz"/>
+
+</launch>

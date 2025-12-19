@@ -1,0 +1,53 @@
+<launch>
+  <!-- flags -->
+  <arg name="debug" default="true"/>
+  <arg name="use_usb_cam" default="true"/>
+
+    <arg name="input_image" value="/usb_cam/image_raw"/>
+    <arg name="transport" value="raw"/>
+
+  <!-- image_transport plugin: raw / compressed -->
+  <!-- base image topic (NO /compressed) -->
+  <!-- <arg name="input_image" default="image_republish/rs/end_effector/color/image_rect_color_rotate/compressed"/> -->
+  <!-- USB cam -->
+  <group if="$(arg use_usb_cam)">
+    <node name="usb_cam"
+          pkg="usb_cam"
+          type="usb_cam_node"
+          output="screen">
+      <param name="video_device" value="/dev/video0"/>
+      <param name="image_width"  value="640"/>
+      <param name="image_height" value="480"/>
+      <param name="pixel_format" value="yuyv"/>
+    </node>
+  </group>
+
+  <!-- auto contrast / binarize -->
+  <node pkg="rgb_preprocessing"
+        type="auto_contrast_node"
+        name="auto_contrast"
+        output="screen">
+    <param name="debug" value="$(arg debug)"/>
+    <param name="image_transport" value="$(arg transport)"/>
+    <remap from="input" to="$(arg input_image)"/>
+    <!-- CLAHE -->
+    <param name="clahe_clip_limit" value="1.0"/>
+    <!-- adaptive threshold -->
+    <param name="block_size" value="135"/>
+    <param name="C" value="0.5"/>
+  </node>
+
+   <node pkg="rgb_preprocessing" type="apriltag_detect_node" name="apriltag">
+        <param name="publish_annotated" value="true"/>
+        <param name="draw" value="true"/>
+        <!-- <remap from="image" to="/auto_contrast/binary"/> -->
+         <remap from="image" to="/debug/equalized"/>
+    </node>
+
+        
+    <!-- 出力:
+         /apriltag/annotated
+         /apriltag/detections_text
+    -->
+
+</launch>

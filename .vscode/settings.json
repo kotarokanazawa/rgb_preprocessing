@@ -1,0 +1,27 @@
+{
+    "ros.distro": "noetic",
+    "python.autoComplete.extraPaths": [
+        "/home/kotaro/ws_choreonoid/devel/lib/python3/dist-packages",
+        "/home/kotaro/ws_livox/devel/lib/python3/dist-packages",
+        "/home/kotaro/imax_ws/devel/lib/python3/dist-packages",
+        "/opt/ros/noetic/lib/python3/dist-packages",
+        "/opt/Algoryx/AGX-2.40.0.0/bin/agxpy",
+        "/opt/Algoryx/AGX-2.40.0.0/data/python/modules",
+        "/opt/Algoryx/AGX-2.40.0.0/bin/agxpy",
+        "/opt/Algoryx/AGX-2.40.0.0/data/python/modules",
+        "/opt/Algoryx/AGX-2.40.0.0/bin/agxpy",
+        "/opt/Algoryx/AGX-2.40.0.0/data/python/modules"
+    ],
+    "python.analysis.extraPaths": [
+        "/home/kotaro/ws_choreonoid/devel/lib/python3/dist-packages",
+        "/home/kotaro/ws_livox/devel/lib/python3/dist-packages",
+        "/home/kotaro/imax_ws/devel/lib/python3/dist-packages",
+        "/opt/ros/noetic/lib/python3/dist-packages",
+        "/opt/Algoryx/AGX-2.40.0.0/bin/agxpy",
+        "/opt/Algoryx/AGX-2.40.0.0/data/python/modules",
+        "/opt/Algoryx/AGX-2.40.0.0/bin/agxpy",
+        "/opt/Algoryx/AGX-2.40.0.0/data/python/modules",
+        "/opt/Algoryx/AGX-2.40.0.0/bin/agxpy",
+        "/opt/Algoryx/AGX-2.40.0.0/data/python/modules"
+    ]
+}
